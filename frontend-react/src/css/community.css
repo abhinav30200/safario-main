@@ -1,0 +1,60 @@
+/* Community Page — Light Theme */
+
+.community-container {
+  min-height: 100vh;
+  background: var(--bg);
+  padding: 90px 24px 60px;
+}
+
+.community-header {
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+.post-form textarea,
+.answer-form textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  margin-bottom: 12px;
+}
+
+.answer-form {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.answers-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.answer-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-xs);
+}
+
+.answer-author {
+  font-size: 0.83rem;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.answer-content {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.no-posts {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}

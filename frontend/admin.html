@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Safario</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #fff; color: var(--text-color); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; }
+
+    .admin-container { padding: 100px 2rem 3rem; max-width: 1400px; margin: 0 auto; min-height: 100vh; background: linear-gradient(135deg, var(--light-color), rgba(255, 183, 3, 0.1)); border-radius: 0 0 30px 30px; }
+    .admin-header { margin-bottom: 2.5rem; }
+    .admin-header h1 { font-size: 2.5rem; color: var(--dark-color); margin-bottom: 0.5rem; }
+    .admin-header p { color: #666; font-size: 1.1rem; }
+
+    /* Stats Cards */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
+    .stat-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: var(--shadow-light);
+      border: 2px solid transparent;
+    }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--primary-color); }
+    .stat-card .stat-icon { font-size: 2.5rem; margin-bottom: 0.8rem; display: block; }
+    .stat-card .stat-number { font-size: 2.8rem; font-weight: 800; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.2; }
+    .stat-card .stat-label { color: #666; font-size: 0.95rem; font-weight: 600; margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Tabs */
+    .admin-tabs { display: flex; gap: 0.8rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .admin-tab {
+      padding: 12px 24px;
+      border: 2px solid var(--border-color);
+      border-radius: 30px;
+      background: white;
+      color: var(--dark-color);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: all 0.3s;
+      box-shadow: var(--shadow-light);
+    }
+    .admin-tab.active, .admin-tab:hover {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 15px rgba(255, 122, 89, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Tab Content */
+    .tab-content { display: none; animation: fadeIn 0.4s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Tables */
+    .admin-table-wrap {
+      background: white;
+      border-radius: 20px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-light);
+      padding: 1rem;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    .admin-table th {
+      padding: 16px 20px;
+      text-align: left;
+      color: #888;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      border-bottom: 2px solid var(--border-color);
+      letter-spacing: 0.5px;
+    }
+    .admin-table td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-color);
+      font-weight: 500;
+    }
+    .admin-table tr:last-child td { border-bottom: none; }
+    .admin-table tr:hover td { background: var(--light-color); }
+    .role-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .role-admin { background: rgba(255,183,3,0.2); color: #d97706; }
+    .role-user { background: rgba(255,122,89,0.15); color: var(--primary-color); }
+    .btn-danger {
+      padding: 8px 16px;
+      border: 1px solid #ff4d4f;
+      border-radius: 8px;
+      background: #fff0f0;
+      color: #ff4d4f;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.3s;
+    }
+    .btn-danger:hover { background: #ff4d4f; color: white; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(255,77,79,0.2); }
+
+    /* Charts */
+    .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+    @media (max-width: 768px) { .charts-row { grid-template-columns: 1fr; } }
+    .chart-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow-light);
+    }
+    .chart-card h3 { color: var(--dark-color); margin-bottom: 1.5rem; font-size: 1.3rem; }
+    .chart-card canvas { width: 100% !important; height: 280px !important; }
+
+    /* Recent Activity */
+    .recent-section { margin-bottom: 2rem; background: white; padding: 2rem; border-radius: 20px; box-shadow: var(--shadow-light); }
+    .recent-section h3 { color: var(--dark-color); margin-bottom: 1.5rem; font-size: 1.3rem; }
+    .recent-list { display: flex; flex-direction: column; gap: 1rem; }
+    .recent-item {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      background: var(--light-color);
+      border-radius: 12px;
+      padding: 14px 18px;
+      border-left: 4px solid var(--primary-color);
+      transition: transform 0.2s;
+    }
+    .recent-item:hover { transform: translateX(5px); }
+    .recent-item .icon { font-size: 1.6rem; }
+    .recent-item .info { flex: 1; }
+    .recent-item .info .name { color: var(--dark-color); font-weight: 700; font-size: 1rem; margin-bottom: 0.2rem; }
+    .recent-item .info .detail { color: #666; font-size: 0.85rem; }
+    .recent-item .time { color: #999; font-size: 0.8rem; font-weight: 600; }
+
+    .loading-text { color: #999; text-align: center; padding: 3rem; font-weight: 500; }
+    .access-denied {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      background: var(--light-color);
+    }
+    .access-denied h1 { color: #ff4d4f; font-size: 3rem; margin-bottom: 1rem; }
+    .access-denied a { 
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); 
+      color: white; 
+      padding: 14px 30px; 
+      border-radius: 30px; 
+      text-decoration: none; 
+      font-weight: 700; 
+      margin-top: 2rem; 
+      display: inline-block; 
+      box-shadow: var(--shadow);
+      transition: transform 0.3s;
+    }
+    .access-denied a:hover { transform: translateY(-3px); }
+
+    @media screen and (max-width: 768px) {
+      .admin-container { padding: 80px 1rem 2rem; border-radius: 0; }
+      .admin-header h1 { font-size: 2rem; }
+      .stats-row { grid-template-columns: 1fr; }
+      .tab-content div[style*="display:grid"] { grid-template-columns: 1fr !important; }
+      .admin-tab { padding: 10px 18px; font-size: 0.9rem; }
+      .chart-card { padding: 1rem; }
+      .recent-section { padding: 1.5rem; }
+    }
+
+    /* Navbar Visibility Fix for Admin Panel */
+    .navbar {
+      background: rgba(255, 255, 255, 0.85) !important;
+      backdrop-filter: blur(15px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(15px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.4) !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+    }
+    .nav-link {
+      color: var(--dark-color) !important;
+      text-shadow: none !important;
+    }
+    .nav-link:hover {
+      color: var(--primary-color) !important;
+    }
+    .auth-greet {
+      color: var(--primary-color) !important;
+    }
+    .nav-link.active {
+      color: var(--primary-color) !important;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar alt-theme">
+    <div class="navbar-container">
+      <div class="logo">
+        <img src="safario_logo.png" alt="safario logo">
+      </div>
+      <div class="menu-toggle" id="mobile-menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="plan.html" class="nav-link">Plan Trip</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Access Denied -->
+  <div class="access-denied" id="accessDenied" style="display:none;">
+    <h1>🚫 Access Denied</h1>
+    <p style="color:rgba(255,255,255,0.5)">You need admin privileges to access this page.</p>
+    <a href="index.html">Go Home</a>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="admin-container" id="adminPanel" style="display:none;">
+    <div class="admin-header">
+      <h1>🛡️ Admin Panel</h1>
+      <p>Monitor and manage the Safario platform</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-number" id="totalUsers">-</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✈️</div>
+        <div class="stat-number" id="totalTrips">-</div>
+        <div class="stat-label">Total Trips</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="showTab('overview')">📊 Overview</button>
+      <button class="admin-tab" onclick="showTab('users')">👥 Users</button>
+      <button class="admin-tab" onclick="showTab('trips')">✈️ Trips</button>
+      <button class="admin-tab" onclick="showTab('analytics')">📈 Analytics</button>
+    </div>
+
+    <!-- Overview Tab -->
+    <div class="tab-content active" id="tab-overview">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="recent-section">
+          <h3>🕐 Latest Users</h3>
+          <div class="recent-list" id="recentUsers"><div class="loading-text">Loading...</div></div>
+        </div>
+        <div class="recent-section">
+          <h3>🕐 Latest Trips</h3>
+          <div class="recent-list" id="recentTrips"><div class="loading-text">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users Tab -->
+    <div class="tab-content" id="tab-users">
+      <div class="admin-table-wrap">
+        <table class="admin-table" id="usersTable">
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Action</th></tr>
+          </thead>
+          <tbody id="usersBody"><tr><td colspan="5" class="loading-text">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Trips Tab -->
+    <div class="tab-content" id="tab-trips">
+      <div class="admin-table-wrap">
+        <table class="admin-table" id="tripsTable">
+          <thead>
+            <tr><th>Destination</th><th>User</th><th>Members</th><th>Days</th><th>Budget</th><th>Date</th><th>Action</th></tr>
+          </thead>
+          <tbody id="tripsBody"><tr><td colspan="7" class="loading-text">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div class="tab-content" id="tab-analytics">
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>🌍 Most Popular Destinations</h3>
+          <canvas id="destChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>📅 Trips Per Day (Last 30 Days)</h3>
+          <canvas id="dailyChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // Auth guard
+    if (!isLoggedIn() || !isAdmin()) {
+      document.getElementById('accessDenied').style.display = 'flex';
+    } else {
+      document.getElementById('adminPanel').style.display = 'block';
+      loadDashboard();
+      loadUsers();
+      loadTrips();
+      loadAnalytics();
+    }
+
+    // --- Tabs ---
+    function showTab(name) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    // --- Dashboard ---
+    async function loadDashboard() {
+      try {
+        const res = await authFetch(`${API_BASE}/admin/dashboard`);
+        const { data } = await res.json();
+        document.getElementById('totalUsers').textContent = data.totalUsers;
+        document.getElementById('totalTrips').textContent = data.totalTrips;
+
+        // Recent Users
+        document.getElementById('recentUsers').innerHTML = data.recentUsers.map(u => `
+          <div class="recent-item">
+            <div class="icon">👤</div>
+            <div class="info">
+              <div class="name">${u.name}</div>
+              <div class="detail">${u.email} · <span class="role-badge ${u.role === 'admin' ? 'role-admin' : 'role-user'}">${u.role}</span></div>
+            </div>
+            <div class="time">${timeAgo(u.createdAt)}</div>
+          </div>
+        `).join('') || '<div class="loading-text">No users yet</div>';
+
+        // Recent Trips
+        document.getElementById('recentTrips').innerHTML = data.recentTrips.map(t => `
+          <div class="recent-item">
+            <div class="icon">📍</div>
+            <div class="info">
+              <div class="name">${t.destination}</div>
+              <div class="detail">${t.members} members · ${t.days} days · ₹${t.totalBudget?.toLocaleString()}</div>
+            </div>
+            <div class="time">${timeAgo(t.createdAt)}</div>
+          </div>
+        `).join('') || '<div class="loading-text">No trips yet</div>';
+      } catch (e) {
+        console.error('Dashboard error:', e);
+      }
+    }
+
+    // --- Users ---
+    async function loadUsers() {
+      try {
+        const res = await authFetch(`${API_BASE}/admin/users`);
+        const { data } = await res.json();
+        document.getElementById('usersBody').innerHTML = data.map(u => `
+          <tr id="user-${u._id}">
+            <td>${u.name}</td>
+            <td>${u.email}</td>
+            <td><span class="role-badge ${u.role === 'admin' ? 'role-admin' : 'role-user'}">${u.role}</span></td>
+            <td>${new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+            <td>${u.role === 'admin' ? '-' : `<button class="btn-danger" onclick="deleteUser('${u._id}')">Delete</button>`}</td>
+          </tr>
+        `).join('');
+      } catch (e) { console.error('Users error:', e); }
+    }
+
+    // --- Trips ---
+    async function loadTrips() {
+      try {
+        const res = await authFetch(`${API_BASE}/admin/trips`);
+        const { data } = await res.json();
+        document.getElementById('tripsBody').innerHTML = data.map(t => `
+          <tr id="atrip-${t._id}">
+            <td>${t.destination}</td>
+            <td>${t.userId?.name || 'Unknown'}</td>
+            <td>${t.members}</td>
+            <td>${t.days}</td>
+            <td>₹${t.totalBudget?.toLocaleString()}</td>
+            <td>${new Date(t.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+            <td><button class="btn-danger" onclick="deleteTrip('${t._id}')">Delete</button></td>
+          </tr>
+        `).join('');
+      } catch (e) { console.error('Trips error:', e); }
+    }
+
+    // --- Analytics Charts ---
+    async function loadAnalytics() {
+      try {
+        const res = await authFetch(`${API_BASE}/admin/analytics`);
+        const { data } = await res.json();
+        drawBarChart('destChart', data.popularDestinations);
+        drawLineChart('dailyChart', data.tripsPerDay);
+      } catch (e) { console.error('Analytics error:', e); }
+    }
+
+    // --- Canvas Bar Chart ---
+    function drawBarChart(canvasId, chartData) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth - 48;
+      canvas.height = 250;
+
+      if (!chartData || chartData.length === 0) {
+        ctx.fillStyle = '#999';
+        ctx.font = '14px sans-serif';
+        ctx.fillText('No data available yet', canvas.width / 2 - 60, 125);
+        return;
+      }
+
+      const max = Math.max(...chartData.map(d => d.count));
+      const barW = Math.min(50, (canvas.width - 60) / chartData.length - 10);
+      const chartH = 150;
+      const startX = 50;
+      const startY = 40;
+
+      const gradient = ctx.createLinearGradient(0, startY, 0, startY + chartH);
+      gradient.addColorStop(0, '#FF7A59');
+      gradient.addColorStop(1, '#FFB703');
+
+      // Y-axis grid line for bottom
+      ctx.strokeStyle = '#f0f0f0';
+      ctx.beginPath(); ctx.moveTo(startX, startY + chartH); ctx.lineTo(canvas.width - 20, startY + chartH); ctx.stroke();
+      
+      // Y-axis labels and grid lines
+      ctx.strokeStyle = '#f8f8f8';
+      ctx.fillStyle = '#666';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const y = startY + (chartH / 4) * i;
+        ctx.beginPath(); ctx.moveTo(startX, y); ctx.lineTo(canvas.width - 20, y); ctx.stroke();
+        ctx.fillText(Math.round(max - (max / 4) * i), startX - 10, y + 4);
+      }
+
+      chartData.forEach((d, i) => {
+        const h = max > 0 ? (d.count / max) * chartH : 0;
+        const x = startX + 10 + i * (barW + 15);
+        const y = startY + chartH - h;
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, h, [6, 6, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = '#333';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        // Position count ABOVE the bar
+        ctx.fillText(d.count, x + barW / 2, y - 8);
+
+        // Angled X-axis label
+        ctx.save();
+        ctx.fillStyle = '#666';
+        ctx.font = '500 11px sans-serif';
+        ctx.translate(x + barW / 2, startY + chartH + 12);
+        ctx.rotate(-Math.PI / 4); // 45 degrees
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(d._id.substring(0, 12) + (d._id.length > 12 ? '...' : ''), 0, 0);
+        ctx.restore();
+      });
+    }
+
+    // --- Canvas Line Chart ---
+    function drawLineChart(canvasId, chartData) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth - 48;
+      canvas.height = 250;
+
+      if (!chartData || chartData.length === 0) {
+        ctx.fillStyle = '#999';
+        ctx.font = '14px sans-serif';
+        ctx.fillText('No data available yet', canvas.width / 2 - 60, 125);
+        return;
+      }
+
+      const max = Math.max(...chartData.map(d => d.count), 1);
+      const chartW = canvas.width - 80;
+      const chartH = 150;
+      const startX = 50;
+      const startY = 40;
+
+      // Y-axis labels and grid lines
+      ctx.strokeStyle = '#e8e8e8';
+      ctx.fillStyle = '#666';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const y = startY + (chartH / 4) * i;
+        ctx.beginPath(); ctx.moveTo(startX, y); ctx.lineTo(startX + chartW, y); ctx.stroke();
+        ctx.fillText(Math.round(max - (max / 4) * i), startX - 10, y + 4);
+      }
+
+      // Line
+      const gradient = ctx.createLinearGradient(0, startY, 0, startY + chartH);
+      gradient.addColorStop(0, 'rgba(255,122,89,0.4)');
+      gradient.addColorStop(1, 'rgba(255,183,3,0.05)');
+
+      ctx.beginPath();
+      chartData.forEach((d, i) => {
+        const x = startX + (i / Math.max(chartData.length - 1, 1)) * chartW;
+        const y = startY + chartH - (d.count / max) * chartH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#FF7A59';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Fill area
+      const lastD = chartData[chartData.length - 1];
+      const lastX = startX + ((chartData.length - 1) / Math.max(chartData.length - 1, 1)) * chartW;
+      ctx.lineTo(lastX, startY + chartH);
+      ctx.lineTo(startX, startY + chartH);
+      ctx.closePath();
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      // Dots
+      chartData.forEach((d, i) => {
+        const x = startX + (i / Math.max(chartData.length - 1, 1)) * chartW;
+        const y = startY + chartH - (d.count / max) * chartH;
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#FF7A59';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      // Angled X labels
+      const step = Math.max(1, Math.floor(chartData.length / 8));
+      chartData.forEach((d, i) => {
+        if (i % step === 0 || i === chartData.length - 1) {
+          const x = startX + (i / Math.max(chartData.length - 1, 1)) * chartW;
+          ctx.save();
+          ctx.fillStyle = '#666';
+          ctx.font = '500 11px sans-serif';
+          ctx.translate(x, startY + chartH + 12);
+          ctx.rotate(-Math.PI / 4); // 45 degrees
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(d._id.substring(5), 0, 0); // Date MM-DD
+          ctx.restore();
+        }
+      });
+    }
+
+    // --- Delete actions ---
+    async function deleteUser(id) {
+      if (!confirm('Delete this user and all their trips?')) return;
+      try {
+        const res = await authFetch(`${API_BASE}/admin/users/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('user-' + id)?.closest('tr')?.remove();
+          loadDashboard();
+          loadTrips();
+        } else alert(data.message);
+      } catch (e) { alert('Error deleting user'); }
+    }
+
+    async function deleteTrip(id) {
+      if (!confirm('Delete this trip?')) return;
+      try {
+        const res = await authFetch(`${API_BASE}/admin/trips/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('atrip-' + id)?.closest('tr')?.remove();
+          loadDashboard();
+        } else alert(data.message);
+      } catch (e) { alert('Error deleting trip'); }
+    }
+
+    // --- Utility ---
+    function timeAgo(dateStr) {
+      const diff = Date.now() - new Date(dateStr).getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      return `${days}d ago`;
+    }
+  </script>
+</body>
+</html>

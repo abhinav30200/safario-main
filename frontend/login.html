@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Safario</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, var(--light-color), rgba(255, 183, 3, 0.1));
+    }
+    .auth-card {
+      background: white;
+      border-radius: 20px;
+      padding: 3rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: var(--shadow);
+    }
+    .auth-card h1 {
+      text-align: center;
+      color: var(--dark-color);
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .auth-card .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 2rem;
+    }
+    .auth-form .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .auth-form label {
+      display: block;
+      color: var(--dark-color);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    .auth-form input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      background: white;
+      color: var(--text-color);
+      font-size: 1rem;
+      transition: all 0.3s;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    .auth-form input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 4px rgba(255, 122, 89, 0.1);
+    }
+    .auth-form input::placeholder { color: #999; }
+    .auth-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(255, 122, 89, 0.3);
+    }
+    .auth-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255, 122, 89, 0.4);
+    }
+    .auth-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #666;
+    }
+    .auth-footer a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .error-msg {
+      background: #FFE0E0;
+      color: #C33;
+      padding: 15px;
+      border-radius: 10px;
+      border-left: 4px solid #C33;
+      margin-bottom: 20px;
+      display: none;
+      font-weight: 500;
+    }
+    .success-msg {
+      background: #e6f9ed;
+      color: #2e8b57;
+      padding: 15px;
+      border-radius: 10px;
+      border-left: 4px solid #2e8b57;
+      margin-bottom: 20px;
+      display: none;
+      font-weight: 500;
+    }
+    .logo-back {
+      display: block;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      text-decoration: none;
+    }
+    .logo-back span { font-size: 2.5rem; }
+    @media screen and (max-width: 480px) {
+      .auth-card { padding: 2rem 1.5rem; border-radius: 12px; }
+      .auth-card h1 { font-size: 1.75rem; }
+      .auth-container { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <a href="index.html" class="logo-back">
+        <img src="safario_logo.png" alt="Safario Logo" style="height: 50px; width: auto; display: block; margin: 0 auto 1.5rem;">
+      </a>
+      <h1>Welcome Back</h1>
+      <p class="subtitle">Log in to continue planning trips</p>
+      <div class="error-msg" id="errorMsg"></div>
+      <div class="success-msg" id="successMsg"></div>
+
+      <form class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label for="email">📧 Email</label>
+          <input type="email" id="email" placeholder="Enter your email" required>
+        </div>
+        <div class="form-group">
+          <label for="password">🔒 Password</label>
+          <input type="password" id="password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="auth-btn" id="submitBtn">Log In 🚀</button>
+      </form>
+
+      <p class="auth-footer">Don't have an account? <a href="signup.html">Sign up</a></p>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    if (isLoggedIn()) window.location.href = 'index.html';
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorMsg = document.getElementById('errorMsg');
+      const successMsg = document.getElementById('successMsg');
+      const btn = document.getElementById('submitBtn');
+      errorMsg.style.display = 'none';
+      successMsg.style.display = 'none';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Logging in...';
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorMsg.textContent = data.message || 'Login failed';
+          errorMsg.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Log In 🚀';
+          return;
+        }
+
+        saveAuth(data.token, data.user);
+        successMsg.textContent = 'Login successful! Redirecting...';
+        successMsg.style.display = 'block';
+
+        // Admin goes to admin panel, regular user goes to home
+        const redirectTo = data.user.role === 'admin' ? 'admin.html' : 'index.html';
+        setTimeout(() => { window.location.href = redirectTo; }, 1000);
+      } catch (err) {
+        errorMsg.textContent = 'Network error. Is the server running?';
+        errorMsg.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Log In 🚀';
+      }
+    });
+  </script>
+</body>
+</html>

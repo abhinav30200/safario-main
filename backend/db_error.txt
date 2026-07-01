@@ -1,0 +1,3 @@
+ERROR_MESSAGE: querySrv ETIMEOUT _mongodb._tcp.safariocluster.i3esofm.mongodb.net
+ERROR_CODE: ETIMEOUT
+NAME: Error

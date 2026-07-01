@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Trips - Safario</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #fff; }
+    
+    .trips-container {
+      min-height: 100vh;
+      padding: 120px 2rem 3rem;
+      background: linear-gradient(135deg, var(--light-color), rgba(255, 183, 3, 0.1));
+    }
+    .trips-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .trips-header h1 {
+      color: var(--dark-color);
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .trips-header p {
+      color: #666;
+      font-size: 1.1rem;
+    }
+    .trips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .trip-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: var(--shadow-light);
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+    }
+    .trip-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow);
+      border-color: var(--primary-color);
+    }
+    .trip-card h3 {
+      color: var(--dark-color);
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.3;
+    }
+    .trip-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex: 1;
+    }
+    .trip-meta-item {
+      background: var(--light-color);
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      border-left: 3px solid var(--primary-color);
+    }
+    .trip-meta-item .label {
+      color: #666;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.3rem;
+    }
+    .trip-meta-item .value {
+      color: var(--dark-color);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .trip-card-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: auto;
+    }
+    .btn-view {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(255, 122, 89, 0.3);
+    }
+    .btn-view:hover { 
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 122, 89, 0.4);
+    }
+    .btn-delete {
+      padding: 12px 20px;
+      border: 1px solid #ff4d4f;
+      border-radius: 30px;
+      background: #fff0f0;
+      color: #ff4d4f;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-delete:hover { 
+      background: #ff4d4f;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(255, 77, 79, 0.2);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 5rem 2rem;
+      color: #666;
+      background: white;
+      border-radius: 20px;
+      box-shadow: var(--shadow-light);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .empty-state h2 { color: var(--dark-color); margin-bottom: 1rem; font-size: 2rem; }
+    .empty-state a {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 14px 32px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(255, 122, 89, 0.3);
+      transition: all 0.3s;
+    }
+    .empty-state a:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(255, 122, 89, 0.4);
+    }
+    .loading-spinner {
+      text-align: center;
+      padding: 4rem;
+      color: #666;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    .trip-date {
+      color: #999;
+      font-size: 0.85rem;
+      margin-top: 1.2rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    @media screen and (max-width: 768px) {
+      .trips-container { padding: 90px 1.5rem 3rem; }
+      .trips-header h1 { font-size: 2rem; }
+      .trips-grid { grid-template-columns: 1fr; }
+      .trip-card { padding: 1.5rem; }
+      .trip-meta { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="logo">
+        <img src="safario_logo.png" alt="safario logo">
+      </div>
+      <div class="menu-toggle" id="mobile-menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="plan.html" class="nav-link">Plan Trip</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="trips-container">
+    <div class="trips-header">
+      <h1>📋 My Trips</h1>
+      <p>All your planned adventures in one place</p>
+    </div>
+
+    <div class="loading-spinner" id="loading">Loading your trips...</div>
+    <div class="trips-grid" id="tripsGrid" style="display:none;"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <h2>No trips yet!</h2>
+      <p>Start planning your first adventure</p>
+      <a href="plan.html">Plan a Trip ✈️</a>
+    </div>
+  </section>
+
+  <script src="js/auth.js"></script>
+  <script>
+    if (!isLoggedIn()) {
+      window.location.href = 'login.html';
+    }
+
+    async function loadTrips() {
+      try {
+        const res = await authFetch(`${API_BASE}/trip/my`);
+        const data = await res.json();
+        document.getElementById('loading').style.display = 'none';
+
+        if (!data.success || data.data.length === 0) {
+          document.getElementById('emptyState').style.display = 'block';
+          return;
+        }
+
+        const grid = document.getElementById('tripsGrid');
+        grid.style.display = 'grid';
+        grid.innerHTML = data.data.map(trip => `
+          <div class="trip-card" id="trip-${trip._id}">
+            <h3>📍 ${trip.destination}</h3>
+            <div class="trip-meta">
+              <div class="trip-meta-item">
+                <div class="label">Members</div>
+                <div class="value">👥 ${trip.members}</div>
+              </div>
+              <div class="trip-meta-item">
+                <div class="label">Duration</div>
+                <div class="value">📅 ${trip.days} days</div>
+              </div>
+              <div class="trip-meta-item">
+                <div class="label">Per Person</div>
+                <div class="value">💰 ₹${trip.budgetPerPerson?.toLocaleString()}</div>
+              </div>
+              <div class="trip-meta-item">
+                <div class="label">Total Budget</div>
+                <div class="value">💵 ₹${trip.totalBudget?.toLocaleString()}</div>
+              </div>
+            </div>
+            <div class="trip-card-actions">
+              <a href="result.html?id=${trip._id}" class="btn-view">View Itinerary</a>
+              <button class="btn-delete" onclick="deleteTrip('${trip._id}')">🗑️ Delete</button>
+            </div>
+            <p class="trip-date">Created: ${new Date(trip.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+          </div>
+        `).join('');
+      } catch (err) {
+        document.getElementById('loading').textContent = 'Failed to load trips. Please try again.';
+      }
+    }
+
+    async function deleteTrip(id) {
+      if (!confirm('Are you sure you want to delete this trip?')) return;
+      try {
+        const res = await authFetch(`${API_BASE}/trip/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById(`trip-${id}`)?.remove();
+          // Check if grid is now empty
+          const grid = document.getElementById('tripsGrid');
+          if (!grid.children.length) {
+            grid.style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+          }
+        } else {
+          alert(data.message || 'Failed to delete trip');
+        }
+      } catch (err) {
+        alert('Error deleting trip');
+      }
+    }
+
+    loadTrips();
+  </script>
+</body>
+</html>

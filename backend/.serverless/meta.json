@@ -1,0 +1,70 @@
+{
+  "C:\\Users\\abhin\\Downloads\\safario-main\\safario-main\\backend\\serverless.yml": {
+    "versionFramework": "4.38.1",
+    "servicePath": "C:\\Users\\abhin\\Downloads\\safario-main\\safario-main\\backend\\serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "service": "safario-backend",
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs18.x",
+        "stage": "dev",
+        "region": "us-east-1",
+        "environment": {
+          "MONGO_URI": "${env:MONGO_URI}",
+          "JWT_SECRET": "<REDACTED>",
+          "REDIS_URL": "${env:REDIS_URL}",
+          "NODE_ENV": "production"
+        }
+      },
+      "functions": {
+        "api": {
+          "handler": "lambda.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/{proxy+}",
+                "method": "any"
+              }
+            },
+            {
+              "httpApi": {
+                "path": "/",
+                "method": "any"
+              }
+            }
+          ]
+        }
+      },
+      "plugins": [
+        "serverless-offline"
+      ]
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs18.x",
+      "stage": "dev",
+      "region": "us-east-1",
+      "environment": {
+        "MONGO_URI": "${env:MONGO_URI}",
+        "JWT_SECRET": "<REDACTED>",
+        "REDIS_URL": "${env:REDIS_URL}",
+        "NODE_ENV": "production"
+      }
+    },
+    "error": {
+      "message": "You must sign in or use a license key with Serverless Framework V.4 and later versions. Please use \"serverless login\".",
+      "stack": "Error: You must sign in or use a license key with Serverless Framework V.4 and later versions. Please use \"serverless login\".\n    at Authentication.getAuthenticatedData (file:///C:/Users/abhin/.serverless/releases/4.38.1/package/dist/sf-core.js:964:3023)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Authentication.authenticate (file:///C:/Users/abhin/.serverless/releases/4.38.1/package/dist/sf-core.js:967:4133)\n    at async TraditionalRunner.resolveVariablesAndAuthenticate (file:///C:/Users/abhin/.serverless/releases/4.38.1/package/dist/sf-core.js:975:2394)\n    at async TraditionalRunner.run (file:///C:/Users/abhin/.serverless/releases/4.38.1/package/dist/sf-core.js:2419:26368)\n    at async route (file:///C:/Users/abhin/.serverless/releases/4.38.1/package/dist/sf-core.js:2590:2888)\n    at async Object.run (file:///C:/Users/abhin/.serverless/releases/4.38.1/package/dist/sf-core.js:2591:3887)\n    at async run2 (file:///C:/Users/abhin/.serverless/releases/4.38.1/package/dist/sf-core.js:2591:5051)"
+    },
+    "serviceRawFile": "service: safario-backend\n\nprovider:\n  name: aws\n  runtime: nodejs18.x\n  stage: dev\n  region: us-east-1 # Change to your preferred region (e.g., ap-south-1 for Mumbai)\n  environment:\n    MONGO_URI: ${env:MONGO_URI}\n    JWT_SECRET: ${env:JWT_SECRET}\n    REDIS_URL: ${env:REDIS_URL}\n    NODE_ENV: production\n\nfunctions:\n  api:\n    handler: lambda.handler\n    events:\n      - httpApi:\n          path: /{proxy+}\n          method: any\n      - httpApi:\n          path: /\n          method: any\n\nplugins:\n  - serverless-offline # For local testing of serverless if needed\n",
+    "command": [
+      "print"
+    ],
+    "options": {},
+    "serviceProviderAwsCfStackId": null,
+    "serviceProviderAwsCfStackCreated": null,
+    "serviceProviderAwsCfStackUpdated": null,
+    "serviceProviderAwsCfStackStatus": null,
+    "serviceProviderAwsCfStackOutputs": null
+  }
+}

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plan Your Trip - Safario</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="logo">
+        <img src="safario_logo.png" alt="safario logo">
+      </div>
+      <div class="menu-toggle" id="mobile-menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#features" class="nav-link">Features</a>
+        <a href="community.html" class="nav-link">Community</a>
+        <a href="plan.html" class="nav-link nav-cta active">Plan Trip</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== PLAN SECTION ========== -->
+  <section class="plan-container">
+    <div class="plan-wrapper">
+      <div class="plan-header">
+        <h1>Plan Your Trip</h1>
+        <p>Fill in the details below to generate your personalized itinerary</p>
+      </div>
+
+      <!-- Trip Form -->
+      <form id="tripForm" class="trip-form">
+        <!-- Destination Selection -->
+        <div class="form-group">
+          <label for="destination">🌍 Destination</label>
+          <input 
+            type="text" 
+            list="destinations" 
+            id="destination" 
+            name="destination" 
+            placeholder="Select or type a destination" 
+            required
+            autocomplete="off"
+          >
+          <datalist id="destinations">
+            <option value="Goa">🏖️ Goa - Beaches & Nightlife</option>
+            <option value="Manali">⛰️ Manali - Mountains & Adventure</option>
+            <option value="Pondicherry">🌊 Pondicherry - Coastal Charm</option>
+            <option value="Jaipur">👑 Jaipur - Pink City</option>
+            <option value="Rishikesh">🧘 Rishikesh - Yoga & Peace</option>
+          </datalist>
+        </div>
+
+        <!-- Number of Members -->
+        <div class="form-group">
+          <label for="members">👥 Number of Members</label>
+          <input 
+            type="number" 
+            id="members" 
+            name="members" 
+            min="1" 
+            max="100" 
+            placeholder="Enter number of group members"
+            required
+          >
+        </div>
+
+        <!-- Number of Days -->
+        <div class="form-group">
+          <label for="days">📅 Number of Days</label>
+          <input 
+            type="number" 
+            id="days" 
+            name="days" 
+            min="1" 
+            max="30" 
+            placeholder="Enter number of days"
+            required
+          >
+        </div>
+
+        <!-- Budget Per Person -->
+        <div class="form-group">
+          <label for="budgetPerPerson">💰 Budget per Person (₹)</label>
+          <input 
+            type="number" 
+            id="budgetPerPerson" 
+            name="budgetPerPerson" 
+            min="500" 
+            placeholder="Enter budget per person in rupees"
+            required
+          >
+          <div class="budget-info">
+            <p>💡 <strong>Budget Guide:</strong></p>
+            <p>🏚️ &lt;₹1,500 → Hostel stays</p>
+            <p>🏨 ₹1,500-₹3,000 → Budget hotels</p>
+            <p>⭐ &gt;₹3,000 → Premium stays</p>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button 
+            type="submit" 
+            id="submitBtn" 
+            class="btn btn-primary btn-large"
+            disabled
+          >
+            <span class="btn-text">Generate Itinerary</span>
+            <span class="btn-loader" id="btnLoader" style="display: none;">
+              <span class="spinner"></span> Planning...
+            </span>
+          </button>
+          <a href="index.html" class="btn btn-secondary btn-large">Go Back</a>
+        </div>
+      </form>
+
+      <!-- Error Message Display -->
+      <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+      <!-- Loading Message -->
+      <div id="loadingMessage" class="loading-message" style="display: none;">
+        <div class="loader"></div>
+        <p>Creating your perfect trip itinerary...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== BUDGET CALCULATOR SECTION ========== -->
+  <section class="calculator-section">
+    <div class="calculator-wrapper">
+      <h2>Quick Budget Calculator</h2>
+      
+      <div class="calculator">
+        <div class="calc-input-group">
+          <label>Budget per Person (₹)</label>
+          <input 
+            type="number" 
+            id="calcBudget" 
+            placeholder="5000"
+            min="500"
+          >
+        </div>
+
+        <div class="calc-input-group">
+          <label>Number of People</label>
+          <input 
+            type="number" 
+            id="calcPeople" 
+            placeholder="4"
+            min="1"
+          >
+        </div>
+
+        <div class="calc-input-group">
+          <label>Number of Days</label>
+          <input 
+            type="number" 
+            id="calcDays" 
+            placeholder="3"
+            min="1"
+          >
+        </div>
+      </div>
+
+      <div class="calculator-results">
+        <div class="result-item">
+          <span class="label">Total Budget:</span>
+          <span class="value" id="totalBudget">₹0</span>
+        </div>
+        <div class="result-item">
+          <span class="label">Per Day (Total):</span>
+          <span class="value" id="perDayTotal">₹0</span>
+        </div>
+        <div class="result-item">
+          <span class="label">Per Person Per Day:</span>
+          <span class="value" id="perPersonPerDay">₹0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-section">
+        <div class="footer-logo">
+          <img src="safario_logo.png" alt="Safario Logo">
+        </div>
+        <p>Smart Student Trip Planner</p>
+      </div>
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#features">Features</a></li>
+          <li><a href="plan.html">Plan Trip</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h4>Contact</h4>
+        <p>Email: hello@safario.in</p>
+        <p>Phone: +91-XXXX-XXXX-XX</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 Safario. All rights reserved. ✈️</p>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

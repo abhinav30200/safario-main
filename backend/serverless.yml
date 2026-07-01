@@ -1,0 +1,26 @@
+service: safario-backend
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  stage: dev
+  region: us-east-1 # Change to your preferred region (e.g., ap-south-1 for Mumbai)
+  environment:
+    MONGO_URI: ${env:MONGO_URI}
+    JWT_SECRET: ${env:JWT_SECRET}
+    REDIS_URL: ${env:REDIS_URL}
+    NODE_ENV: production
+
+functions:
+  api:
+    handler: lambda.handler
+    events:
+      - httpApi:
+          path: /{proxy+}
+          method: any
+      - httpApi:
+          path: /
+          method: any
+
+plugins:
+  - serverless-offline # For local testing of serverless if needed

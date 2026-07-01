@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Trip Itinerary - Safario</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="logo">
+        <img src="safario_logo.png" alt="safario logo">
+      </div>
+      <div class="menu-toggle" id="mobile-menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#features" class="nav-link">Features</a>
+        <a href="plan.html" class="nav-link nav-cta">Plan Trip</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== RESULTS SECTION ========== -->
+  <section class="results-container">
+    <div id="loadingContainer" class="loading-container">
+      <div class="loader"></div>
+      <p>Loading your itinerary...</p>
+    </div>
+
+    <div id="resultContent" class="result-content" style="display: none;">
+      <!-- Trip Header -->
+      <div class="trip-header">
+        <div class="trip-header-content">
+          <h1 id="destinationTitle"></h1>
+          <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 5px;">
+            <p class="trip-subtitle" id="tripSubtitle" style="margin-bottom: 0;"></p>
+            <span id="budgetStatusBadge" class="status-badge"></span>
+          </div>
+        </div>
+        <div class="trip-actions">
+          <button id="downloadBtn" class="btn btn-secondary">📥 Download PDF</button>
+          <button id="shareBtn" class="btn btn-secondary">📤 Share Trip</button>
+          <a href="plan.html" class="btn btn-primary">Plan Another Trip</a>
+        </div>
+      </div>
+
+      <!-- Weather Widget -->
+      <div id="weatherWidget" class="weather-widget">
+        <div class="weather-loading">
+          <div class="spinner"></div>
+          <p>Fetching local weather...</p>
+        </div>
+      </div>
+
+      <!-- Quick Summary -->
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="summary-icon">👥</div>
+          <div class="summary-info">
+            <p class="summary-label">Group Size</p>
+            <p class="summary-value" id="summaryMembers"></p>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-icon">📅</div>
+          <div class="summary-info">
+            <p class="summary-label">Duration</p>
+            <p class="summary-value" id="summaryDays"></p>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-icon">💰</div>
+          <div class="summary-info">
+            <p class="summary-label">Total Budget</p>
+            <p class="summary-value" id="summaryBudget"></p>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-icon">🏨</div>
+          <div class="summary-info">
+            <p class="summary-label">Stay Type</p>
+            <p class="summary-value" id="summaryStay"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stay Recommendation -->
+      <div class="stay-recommendation">
+        <h2>🏨 Accommodation & Hotels</h2>
+        
+        <!-- Best Areas to Stay -->
+        <div class="best-areas-box" id="bestAreasBox">
+          <h3>📍 Where to Stay</h3>
+          <p id="bestAreasText">Discovering the best neighborhoods for your trip...</p>
+        </div>
+
+        <!-- Hotel Grid -->
+        <div class="hotel-grid">
+          <!-- Budget -->
+          <div class="hotel-category-card">
+            <div class="card-header budget">
+              <span>🎒 Budget & Hostels</span>
+              <span class="category-badge">Value</span>
+            </div>
+            <div class="card-content">
+              <ul class="hotel-list" id="budgetHotels">
+                <li class="empty-category">Finding budget-friendly spots...</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Moderate -->
+          <div class="hotel-category-card">
+            <div class="card-header moderate">
+              <span>🏨 Moderate Stays</span>
+              <span class="category-badge">Comfort</span>
+            </div>
+            <div class="card-content">
+              <ul class="hotel-list" id="moderateHotels">
+                <li class="empty-category">Searching for comfortable hotels...</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Premium -->
+          <div class="hotel-category-card">
+            <div class="card-header premium">
+              <span>✨ Premium & Luxury</span>
+              <span class="category-badge">Elite</span>
+            </div>
+            <div class="card-content">
+              <ul class="hotel-list" id="premiumHotels">
+                <li class="empty-category">Looking for luxury experiences...</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs-container" style="display: flex; gap: 10px; margin-top: 30px; margin-bottom: 20px;">
+        <button id="tab-itinerary" class="btn btn-primary" onclick="switchTab('itinerary')">Itinerary</button>
+        <button id="tab-expenses" class="btn btn-secondary" onclick="switchTab('expenses')">Expenses 💸</button>
+      </div>
+
+      <!-- ITINERARY VIEW (Default) -->
+      <div id="view-itinerary">
+      <!-- Day-wise Itinerary -->
+      <div class="itinerary-section">
+        <h2>📍 Your Day-wise Itinerary</h2>
+        <div class="itinerary-timeline" id="itineraryTimeline"></div>
+      </div>
+
+      <!-- Budget Breakdown -->
+      <div class="budget-breakdown">
+        <h2>💵 Budget Breakdown</h2>
+        <div class="breakdown-table">
+          <div class="breakdown-row breakdown-header">
+            <span>Item</span>
+            <span>Cost per Person</span>
+            <span>Total Cost</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Accommodation (per night)</span>
+            <span id="stayPerPerson">₹0</span>
+            <span id="stayTotal">₹0</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Food & Activities (estimated)</span>
+            <span id="foodPerPerson">₹0</span>
+            <span id="foodTotal">₹0</span>
+          </div>
+          <div class="breakdown-row breakdown-total">
+            <span>Total per Person</span>
+            <span id="totalPerPerson">₹0</span>
+            <span id="totalAll">₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tips Section -->
+      <div class="tips-section">
+        <h2>💡 Travel Tips</h2>
+        <div class="tips-grid">
+          <div class="tip-card">
+            <h3>🚌 Transport</h3>
+            <p>Pre-book buses or cabs for long distances. Local auto-rickshaws are cheapest for city travel.</p>
+          </div>
+          <div class="tip-card">
+            <h3>🍽️ Food</h3>
+            <p>Eat at local restaurants and street food stalls for authentic and budget-friendly meals.</p>
+          </div>
+          <div class="tip-card">
+            <h3>🎫 Activities</h3>
+            <p>Book activities in advance online for discounts. Group bookings often get special rates.</p>
+          </div>
+          <div class="tip-card">
+            <h3>🛍️ Shopping</h3>
+            <p>Visit local markets and bazaars for authentic souvenirs and crafts at better prices.</p>
+          </div>
+        </div>
+      </div>
+      </div> <!-- End of view-itinerary -->
+
+      <!-- EXPENSES VIEW (Hidden by default) -->
+      <div id="view-expenses" style="display: none; padding-top: 20px;">
+        <h2>💸 Group Expenses</h2>
+        
+        <div style="background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+          <h3>👥 Group Members</h3>
+          <ul id="membersList" style="list-style: none; padding: 0; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 10px;"></ul>
+          
+          <div style="display: flex; gap: 10px;">
+            <input type="email" id="newMemberEmail" placeholder="Enter friend's email" class="input-field" style="padding: 10px; border: 1px solid #ccc; border-radius: 8px; flex: 1;">
+            <button class="btn btn-primary" onclick="addMember()">Add Member</button>
+          </div>
+        </div>
+
+        <div style="background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+          <h3>➕ Add Expense</h3>
+          <p style="color: #666; font-size: 0.9em;">Expense will be split equally among all members.</p>
+          <div style="display: grid; gap: 10px; grid-template-columns: 1fr 1fr auto; margin-top: 10px;">
+            <input type="text" id="expenseDesc" placeholder="Description (e.g., Dinner)" class="input-field" style="padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+            <input type="number" id="expenseAmt" placeholder="Amount (₹)" class="input-field" style="padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+            <button class="btn btn-primary" onclick="addExpense()">Save</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+              <h3>📜 Recent Expenses</h3>
+              <ul id="expensesList" style="list-style: none; padding: 0;"></ul>
+            </div>
+            
+            <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+              <h3>⚖️ Balances (Who owes whom)</h3>
+              <ul id="balancesList" style="list-style: none; padding: 0;"></ul>
+            </div>
+        </div>
+      </div>
+      <!-- END EXPENSES VIEW -->
+
+      <!-- CTA Section -->
+      <div class="result-cta">
+        <h2>Ready to experience your adventure?</h2>
+        <p>Save this itinerary and share it with your friends</p>
+        <div class="cta-buttons">
+          <button id="downloadFullBtn" class="btn btn-primary btn-large">📥 Download Full Itinerary</button>
+          <a href="plan.html" class="btn btn-secondary btn-large">Create New Trip</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Container -->
+    <div id="errorContainer" class="error-container" style="display: none;">
+      <h2>❌ Oops! Something went wrong</h2>
+      <p id="errorText"></p>
+      <a href="plan.html" class="btn btn-primary">Go Back to Plan Trip</a>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-section">
+        <div class="footer-logo">
+          <img src="safario_logo.png" alt="Safario Logo">
+        </div>
+        <p>Smart Student Trip Planner</p>
+      </div>
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#features">Features</a></li>
+          <li><a href="plan.html">Plan Trip</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h4>Contact</h4>
+        <p>Email: hello@safario.in</p>
+        <p>Phone: +91-XXXX-XXXX-XX</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 Safario. All rights reserved. ✈️</p>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Your Itinerary</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<h2>Your Trip Plan</h2>
+<div id="output"></div>
+
+<script>
+const trip = JSON.parse(localStorage.getItem("tripData"));
+
+let html = "";
+
+for (let day in trip.itinerary) {
+  html += `<h3>${day}</h3>`;
+  trip.itinerary[day].forEach(place => {
+    html += `<p>${place.name} - ${place.time}</p>`;
+  });
+}
+
+document.getElementById("output").innerHTML = html;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "safario",
+  "version": "1.0.0",
+  "description": "Safario is a platform designed to help friends seamlessly create, plan, and organize trips.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abhinav30200/safario.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/abhinav30200/safario/issues"
+  },
+  "homepage": "https://github.com/abhinav30200/safario#readme"
+}

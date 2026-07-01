@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Feed - Safario</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/community.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="community-page">
+  <div class="community-overlay"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="logo">
+        <img src="safario_logo.png" alt="safario logo">
+      </div>
+      <div class="menu-toggle" id="mobile-menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="community.html" class="nav-link active">Community</a>
+        <a href="plan.html" class="nav-link nav-cta">Plan Trip</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Feed Content -->
+  <main class="community-container">
+    <header class="feed-header">
+      <h1>Travel Community</h1>
+      <div class="post-actions">
+        <button id="open-create-post" class="btn btn-primary">
+          <i class="fas fa-plus"></i> Ask a Question
+        </button>
+      </div>
+    </header>
+
+    <!-- Filters & Sort -->
+    <div class="feed-controls glass-card">
+      <div class="control-group">
+        <i class="fas fa-search"></i>
+        <input type="text" id="filter-destination" list="destinations" placeholder="Filter by destination...">
+        <datalist id="destinations">
+          <option value="Goa">
+          <option value="Manali">
+          <option value="Pondicherry">
+          <option value="Jaipur">
+          <option value="Rishikesh">
+        </datalist>
+      </div>
+      <div class="control-group">
+        <i class="fas fa-sort-amount-down"></i>
+        <select id="sort-posts">
+          <option value="recent">Most Recent</option>
+          <option value="popular">Most Popular</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Feed Container -->
+    <div id="posts-container">
+      <div class="loader-container">
+        <div class="spinner"></div>
+        <p>Loading discussions...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Create Post Modal -->
+  <div id="create-modal" class="modal">
+    <div class="modal-content glass-card">
+      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--accent-color);">Ask a Question</h2>
+        <button id="close-modal" class="footer-btn" style="font-size: 1.5rem;"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="create-post-form" class="create-form">
+        <input type="text" id="post-title" placeholder="What's your question? (e.g. Best budget hostels in Manali?)" required>
+        <input type="text" id="post-destination" placeholder="Destination (Optional, e.g. Manali, Goa)">
+        <textarea id="post-content" placeholder="Add more details about your concern..." required></textarea>
+        <button type="submit" id="submit-post-btn">Post Discussion</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/community.js"></script>
+</body>
+</html>
